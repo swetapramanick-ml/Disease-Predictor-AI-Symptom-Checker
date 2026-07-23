@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Predictor | AI Model Prediction System</title>
+    <meta name="description" content="AI-powered disease prediction system featuring single patient assessment, batch dataset prediction, donut percentage visualizations, and Cloud Pak styled analytics.">
+
+    <!-- Figtree & Noto Sans Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ═══════════════════════════════════════════════════
+           DESIGN TOKENS & SYSTEM
+           ═══════════════════════════════════════════════════ */
+        :root {
+            --color-primary: #0F62FE;
+            --color-primary-hover: #0353E9;
+            --color-primary-light: #EDF5FF;
+            --color-teal: #0891B2;
+            --color-teal-light: #22D3EE;
+            --color-accent: #059669;
+            --color-background: #F4F7FB;
+            --color-surface: #FFFFFF;
+            --color-foreground: #161616;
+            --color-text-secondary: #525252;
+            --color-text-muted: #6F6F6F;
+            --color-border: #E0E0E0;
+            --color-border-subtle: #F0F0F0;
+            --color-border-strong: #8D8D8D;
+            --color-destructive: #DA1E28;
+            --color-success: #198038;
+            --color-warning: #F1C21B;
+            
+            --donut-color-1: #0F62FE;
+            --donut-color-2: #8A3FFC;
+            --donut-color-3: #007D79;
+            --donut-color-4: #FF832B;
+            --donut-color-5: #FA4D56;
+
+            --font-heading: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Noto Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 36px rgba(0,0,0,0.12);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--color-foreground);
+            background-color: var(--color-background);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           TOP NAVIGATION BAR
+           ═══════════════════════════════════════════════════ */
+        .navbar {
+            background: #161616;
+            color: white;
+            padding: 0 var(--space-lg);
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-brand-logo {
+            width: 24px;
+            height: 24px;
+            background: var(--color-primary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .nav-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #E0E0E0;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           MAIN WRAPPER & CONTAINER
+           ═══════════════════════════════════════════════════ */
+        .page-container {
+            max-width: 1100px;
+            margin: var(--space-xl) auto;
+            padding: 0 var(--space-md);
+            flex: 1;
+            width: 100%;
+        }
+
+        .hero-banner {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #161616;
+            margin-bottom: var(--space-xs);
+        }
+
+        .hero-title span {
+            color: var(--color-primary);
+        }
+
+        .hero-subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           MODE TAB SWITCHER
+           ═══════════════════════════════════════════════════ */
+        .mode-switcher {
+            display: flex;
+            justify-content: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .tabs-container {
+            display: inline-flex;
+            background: #E0E0E0;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            gap: 4px;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           CARDS & PANELS
+           ═══════════════════════════════════════════════════ */
+        .panel-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-xl);
+        }
+
+        .card-header-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #161616;
+            margin-bottom: var(--space-xs);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header-sub {
+            font-size: 0.88rem;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           SINGLE ASSESSMENT SYMPTOM GRID
+           ═══════════════════════════════════════════════════ */
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+            margin-bottom: var(--space-xl);
+        }
+
+        .symptom-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #F4F4F4;
+            border: 1.5px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .symptom-checkbox-label:hover {
+            background: #EBEBEB;
+            border-color: #C6C6C6;
+        }
+
+        .symptom-checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
+        }
+
+        .symptom-checkbox-label.checked {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-submit:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           BATCH UPLOAD SECTION
+           ═══════════════════════════════════════════════════ */
+        .batch-dropzone {
+            border: 2px dashed var(--color-primary);
+            background: var(--color-primary-light);
+            border-radius: var(--radius-md);
+            padding: var(--space-2xl) var(--space-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: var(--space-lg);
+        }
+
+        .batch-dropzone:hover {
+            background: #E8F1FF;
+            border-color: var(--color-primary-hover);
+        }
+
+        .dropzone-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--color-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .dropzone-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #161616;
+            margin-bottom: 4px;
+        }
+
+        .dropzone-desc {
+            font-size: 0.88rem;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-md);
+        }
+
+        .divider-text {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--color-text-muted);
+            margin: var(--space-lg) 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .divider-text::before, .divider-text::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .divider-text span {
+            padding: 0 var(--space-md);
+        }
+
+        .preset-actions {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #E0E0E0;
+            color: #161616;
+            border: 1px solid #C6C6C6;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #D0D0D0;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           PREDICTION RESULTS MODAL (EXACT SCREENSHOT MATCH)
+           ═══════════════════════════════════════════════════ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 1020px;
+            max-height: 92vh;
+            border-radius: 4px;
+            box-shadow: var(--shadow-modal);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #E0E0E0;
+        }
+
+        /* Modal Header (Watson / Cloud Pak style) */
+        .modal-top-bar {
+            background: #161616;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .modal-breadcrumbs {
+            color: #C6C6C6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-breadcrumbs span.active {
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: #C6C6C6;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            padding: 4px;
+        }
+
+        .modal-close-btn:hover {
+            color: white;
+        }
+
+        .modal-header-section {
+            padding: 16px 24px 12px;
+            border-bottom: 1px solid var(--color-border);
+            background: #FFFFFF;
+        }
+
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #161616;
+            margin-bottom: 12px;
+        }
+
+        /* Modal Controls Subheader (Matching Screenshot) */
+        .modal-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.88rem;
+        }
+
+        .control-group-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .prediction-type-label {
+            color: var(--color-text-secondary);
+        }
+
+        .prediction-type-val {
+            font-weight: 700;
+            color: #161616;
+            font-size: 0.95rem;
+        }
+
+        .view-tabs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #F4F4F4;
+            padding: 3px;
+            border-radius: 4px;
+        }
+
+        .view-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-tab-btn.active {
+            background: white;
+            color: var(--color-primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .toggle-switch-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            user-select: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #8D8D8D;
+            transition: .2s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--color-primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+
+        /* Modal Body Grid */
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            background: #F4F4F4;
+        }
+
+        @media (max-width: 840px) {
+            .modal-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Column: Visual Analytics */
+        .modal-side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .analytics-card {
+            background: white;
+            border-radius: 4px;
+            padding: 16px;
+            border: 1px solid #E0E0E0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .analytics-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 12px;
+        }
+
+        /* Donut Chart Container (Screenshot exact replica) */
+        .donut-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .donut-svg-wrapper {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .donut-center-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .donut-count-num {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #161616;
+            line-height: 1;
+        }
+
+        .donut-count-label {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            text-transform: capitalize;
+            margin-top: 2px;
+        }
+
+        .donut-legend {
+            width: 100%;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            color: #161616;
+            font-weight: 500;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .legend-val {
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        /* Confidence Level Distribution */
+        .confidence-dist-bar {
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .dist-segment {
+            height: 100%;
+        }
+
+        .dist-segment.high { background: var(--color-success); }
+        .dist-segment.med { background: var(--color-warning); }
+        .dist-segment.low { background: var(--color-destructive); }
+
+        .dist-metrics {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--color-text-secondary);
+        }
+
+        /* Right Column: Main Data Panel */
+        .modal-main-panel {
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #E0E0E0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Table View */
+        .table-view-container {
+            overflow: auto;
+            max-height: 480px;
+            width: 100%;
+        }
+
+        .prediction-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .prediction-table th {
+            background: #F4F4F4;
+            color: #161616;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-bottom: 1px solid #E0E0E0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .prediction-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #F0F0F0;
+            color: #161616;
+            white-space: nowrap;
+        }
+
+        .prediction-table tr:hover td {
+            background: #F8F9FA;
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: #EDF5FF;
+            color: #0F62FE;
+        }
+
+        .confidence-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-progress {
+            width: 50px;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: var(--color-primary);
+            border-radius: 3px;
+        }
+
+        /* JSON View */
+        .json-view-container {
+            display: none;
+            padding: 16px;
+            background: #1E1E1E;
+            color: #D4D4D4;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            line-height: 1.5;
+            max-height: 480px;
+            overflow: auto;
+        }
+
+        .json-view-container pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Modal Footer Action Bar (Screenshot exact replica) */
+        .modal-footer {
+            padding: 12px 24px;
+            border-top: 1px solid #E0E0E0;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-blue-primary {
+            background: #0F62FE;
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 3px;
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-blue-primary:hover {
+            background: #0353E9;
+        }
+
+        /* Loader inside Modal */
+        .modal-loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 0;
+            grid-column: 1 / -1;
+        }
+
+        .spinner-blue {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #E0E0E0;
+            border-top-color: #0F62FE;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Single Result Card styling */
+        .single-result-box {
+            display: none;
+            margin-top: var(--space-lg);
+            padding: var(--space-lg);
+            background: #F0F4FF;
+            border: 1px solid #C6DCFF;
+            border-radius: var(--radius-md);
+        }
+
+        .single-result-box.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════
+         NAVBAR
+         ═══════════════════════════════════════════════════ -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="#" class="nav-brand">
+                <div class="nav-brand-logo">AI</div>
+                <span>Disease Predictor</span>
+            </a>
+            <span class="nav-badge">v2.0 Model Engine</span>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn" onclick="loadSampleBatchAndOpenModal(10)">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
+                Prediction Dashboard
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════
+         MAIN PAGE CONTENT
+         ═══════════════════════════════════════════════════ -->
+    <main class="page-container">
+        
+        <header class="hero-banner">
+            <h1 class="hero-title">AI Medical <span>Prediction System</span></h1>
+            <p class="hero-subtitle">Evaluate single patient symptoms or execute high-throughput batch dataset predictions with full machine learning analytics.</p>
+        </header>
+
+        <!-- Mode Switcher -->
+        <div class="mode-switcher">
+            <div class="tabs-container">
+                <button id="tab-single" class="tab-btn active" onclick="switchMode('single')">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    Single Patient Assessment
+                </button>
+                <button id="tab-batch" class="tab-btn" onclick="switchMode('batch')">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    Batch Dataset Prediction
+                </button>
+            </div>
+        </div>
+
+        <!-- Single Patient Mode Panel -->
+        <section id="panel-single" class="panel-card">
+            <div class="card-header-title">
+                <span>Select Patient Symptoms</span>
+                <span style="font-size: 0.85rem; font-weight: 500; color: var(--color-teal);" id="selected-count-badge">0 selected</span>
+            </div>
+            <div class="card-header-sub">Check all observed clinical symptoms to generate a diagnosis prediction.</div>
+
+            <form id="single-predict-form">
+                <div class="symptom-grid">
+                    {% for symptom in symptoms %}
+                    <label class="symptom-checkbox-label" id="lbl-{{ symptom }}">
+                        <input type="checkbox" name="{{ symptom }}" value="true" onchange="updateSymptomCheck('{{ symptom }}')">
+                        <span>{{ symptom.replace('_', ' ').title() }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div style="text-align: center;">
+                    <button type="submit" id="single-submit-btn" class="btn-submit">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        Analyze Patient Symptoms
+                    </button>
+                </div>
+            </form>
+
+            <!-- Single Result Container -->
+            <div id="single-result-box" class="single-result-box">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <div>
+                        <div style="font-size: 0.8rem; font-weight: 700; color: var(--color-primary); text-transform: uppercase;">Primary Prediction</div>
+                        <div id="single-disease-name" style="font-size: 1.6rem; font-weight: 800; color: #161616;">-</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.8rem; color: var(--color-text-secondary);">Model Confidence</div>
+                        <div id="single-confidence-val" style="font-size: 1.4rem; font-weight: 800; color: var(--color-accent);">- %</div>
+                    </div>
+                </div>
+                <div style="margin-top: 14px; text-align: right;">
+                    <button class="btn-secondary" onclick="openModalWithSingleResult()">
+                        View Detailed Prediction Results Modal
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Batch Dataset Mode Panel -->
+        <section id="panel-batch" class="panel-card" style="display: none;">
+            <div class="card-header-title">Batch Dataset Inference Engine</div>
+            <div class="card-header-sub">Upload a medical dataset CSV or load preset records to run batch classification.</div>
+
+            <div class="batch-dropzone" onclick="document.getElementById('csv-file-input').click()">
+                <svg class="dropzone-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <div class="dropzone-title">Upload Patient Dataset CSV</div>
+                <div class="dropzone-desc">Drag & drop your CSV file here or click to browse files</div>
+                <input type="file" id="csv-file-input" accept=".csv" style="display: none;" onchange="handleCSVUpload(this)">
+            </div>
+
+            <div class="divider-text"><span>OR RUN PRESET SAMPLES</span></div>
+
+            <div class="preset-actions">
+                <button class="btn-secondary" onclick="loadSampleBatchAndOpenModal(10)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Run 10 Record Sample Batch
+                </button>
+                <button class="btn-secondary" onclick="loadSampleBatchAndOpenModal(25)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Run 25 Record Sample Batch
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════
+         PREDICTION RESULTS MODAL (EXACT SCREENSHOT REPLICA)
+         ═══════════════════════════════════════════════════ -->
+    <div id="prediction-modal" class="modal-overlay">
+        <div class="modal-container">
+            
+            <!-- Top Dark Bar -->
+            <div class="modal-top-bar">
+                <div class="modal-breadcrumbs">
+                    <span>Deployments</span> / <span>Disease Detection</span> / <span class="active">disease_model_v1</span>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal()" title="Close">&times;</button>
+            </div>
+
+            <!-- Header Section -->
+            <div class="modal-header-section">
+                <div class="modal-title">Prediction results</div>
+
+                <!-- Subheader Controls (Matching Screenshot) -->
+                <div class="modal-controls-row">
+                    <div class="control-group-left">
+                        <div class="prediction-type-label">
+                            Prediction type: <span class="prediction-type-val" id="modal-prediction-type">Binary classification</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <!-- View Toggle -->
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--color-text-secondary);">
+                            <span>Display for test or predict on results:</span>
+                            <div class="view-tabs">
+                                <button id="btn-tab-table" class="view-tab-btn active" onclick="switchModalView('table')">
+                                    Table view
+                                </button>
+                                <button id="btn-tab-json" class="view-tab-btn" onclick="switchModalView('json')">
+                                    JSON view
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Show Input Data Toggle -->
+                        <div class="toggle-switch-container">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-input-data" onchange="toggleShowInputData(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                            <span>Show input data</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                
+                <!-- Loading indicator inside modal -->
+                <div id="modal-loader" class="modal-loader">
+                    <div class="spinner-blue"></div>
+                    <p style="margin-top: 12px; font-size: 0.9rem; color: var(--color-text-secondary);">Executing Machine Learning Predictions…</p>
+                </div>
+
+                <!-- Left Panel: Visual Analytics -->
+                <div id="modal-analytics-side" class="modal-side-panel">
+                    
+                    <!-- Predictions percentage Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Predictions percentage</div>
+                        
+                        <div class="donut-container">
+                            <div class="donut-svg-wrapper">
+                                <svg id="donut-svg" width="160" height="160" viewBox="0 0 160 160">
+                                    <!-- Donut arcs populated via JS -->
+                                </svg>
+                                <div class="donut-center-text">
+                                    <div class="donut-count-num" id="donut-total-records">0</div>
+                                    <div class="donut-count-label">Records</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Legend -->
+                            <div id="donut-legend" class="donut-legend">
+                                <!-- Legend items populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence level distribution Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-card-title">Confidence level distribution</div>
+                        <div class="confidence-dist-bar">
+                            <div id="dist-high" class="dist-segment high" style="width: 70%;"></div>
+                            <div id="dist-med" class="dist-segment med" style="width: 20%;"></div>
+                            <div id="dist-low" class="dist-segment low" style="width: 10%;"></div>
+                        </div>
+                        <div class="dist-metrics">
+                            <span>High (&ge;80%): <strong id="val-dist-high">0</strong></span>
+                            <span>Avg Conf: <strong id="val-dist-avg">0%</strong></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Panel: Main Data View -->
+                <div id="modal-main-panel" class="modal-main-panel">
+                    
+                    <!-- Table View -->
+                    <div id="table-view-wrapper" class="table-view-container">
+                        <table class="prediction-table">
+                            <thead>
+                                <tr id="table-header-row">
+                                    <th style="width: 40px;">#</th>
+                                    <th>Prediction</th>
+                                    <th>Confidence</th>
+                                    <!-- Dynamic feature columns appended here when Show Input Data is checked -->
+                                </tr>
+                            </thead>
+                            <tbody id="table-body-rows">
+                                <!-- Table rows populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- JSON View -->
+                    <div id="json-view-wrapper" class="json-view-container">
+                        <pre id="json-code-content">// Loading JSON payload...</pre>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Modal Footer (Screenshot exact replica) -->
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="exportCSV()">
+                    Download CSV
+                </button>
+                <button class="btn-blue-primary" onclick="downloadJSONFile()">
+                    Download JSON file
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Symptom data list for JS -->
+    <script id="symptoms-data" type="application/json">
+        {{ symptoms | tojson | safe }}
+    </script>
+
+    <script>
+        /* ═══════════════════════════════════════════════════
+           STATE MANAGEMENT
+           ═══════════════════════════════════════════════════ */
+        let currentPredictionData = null;
+        let currentSingleData = null;
+        let isShowInputData = false;
+        const DONUT_COLORS = ['#0F62FE', '#8A3FFC', '#007D79', '#FF832B', '#FA4D56', '#1192E8', '#005D5D', '#A6C8FF'];
+
+        /* Mode Switcher */
+        function switchMode(mode) {
+            document.getElementById('tab-single').classList.toggle('active', mode === 'single');
+            document.getElementById('tab-batch').classList.toggle('active', mode === 'batch');
+            document.getElementById('panel-single').style.display = (mode === 'single') ? 'block' : 'none';
+            document.getElementById('panel-batch').style.display = (mode === 'batch') ? 'block' : 'none';
+        }
+
+        /* Symptom checkbox helper */
+        function updateSymptomCheck(symptom) {
+            const lbl = document.getElementById('lbl-' + symptom);
+            const cb = lbl.querySelector('input');
+            lbl.classList.toggle('checked', cb.checked);
+            
+            const checkedCount = document.querySelectorAll('#single-predict-form input[type="checkbox"]:checked').length;
+            document.getElementById('selected-count-badge').textContent = `${checkedCount} selected`;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           SINGLE PREDICT FORM SUBMISSION
+           ═══════════════════════════════════════════════════ */
+        document.getElementById('single-predict-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('single-submit-btn');
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+
+            const formData = new FormData(this);
+            const payload = {};
+            const symptomsList = JSON.parse(document.getElementById('symptoms-data').textContent);
+            symptomsList.forEach(s => { payload[s] = false; });
+            for (let [k] of formData.entries()) { payload[k] = true; }
+
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    currentSingleData = result;
+                    document.getElementById('single-disease-name').textContent = result.disease;
+                    document.getElementById('single-confidence-val').textContent = result.confidence + '%';
+                    document.getElementById('single-result-box').classList.add('active');
+                    document.getElementById('single-result-box').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Prediction Error: ' + result.error);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred during prediction.');
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        });
+
+        function openModalWithSingleResult() {
+            if (!currentSingleData) return;
+            // Format single result into batch structure for modal
+            const mockBatch = {
+                success: true,
+                prediction_type: 'Single Sample Diagnosis',
+                summary: {
+                    total_records: 1,
+                    class_distribution: { [currentSingleData.disease]: 1 },
+                    average_confidence: currentSingleData.confidence
+                },
+                predictions: [{
+                    row: 1,
+                    prediction: currentSingleData.disease,
+                    confidence: currentSingleData.confidence,
+                    top_probabilities: currentSingleData.probabilities,
+                    input_data: currentSingleData.input_data
+                }]
+            };
+            renderPredictionResultsModal(mockBatch);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           BATCH & PRESET PREDICTIONS
+           ═══════════════════════════════════════════════════ */
+        async function loadSampleBatchAndOpenModal(count) {
+            openModalLoadingState();
+            try {
+                const sampleRes = await fetch(`/sample_data?count=${count}`);
+                const sampleData = await sampleRes.json();
+                if (!sampleData.success) throw new Error(sampleData.error);
+
+                const predRes = await fetch('/predict_batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sampleData.records)
+                });
+                const predData = await predRes.json();
+                if (!predData.success) throw new Error(predData.error);
+
+                renderPredictionResultsModal(predData);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to execute sample batch prediction: ' + err.message);
+                closeModal();
+            }
+        }
+
+        async function handleCSVUpload(input) {
+            if (!input.files || input.files.length === 0) return;
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            openModalLoadingState();
+            try {
+                const res = await fetch('/predict_batch', {
+                    method: 'POST',
+                    body: formData
+                });
+                const predData = await res.json();
+                if (!predData.success) throw new Error(predData.error);
+
+                renderPredictionResultsModal(predData);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to process CSV file: ' + err.message);
+                closeModal();
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════
+           RENDER PREDICTION RESULTS MODAL
+           ═══════════════════════════════════════════════════ */
+        function openModalLoadingState() {
+            document.getElementById('prediction-modal').classList.add('active');
+            document.getElementById('modal-loader').style.display = 'flex';
+            document.getElementById('modal-analytics-side').style.display = 'none';
+            document.getElementById('modal-main-panel').style.display = 'none';
+        }
+
+        function renderPredictionResultsModal(data) {
+            currentPredictionData = data;
+            document.getElementById('modal-loader').style.display = 'none';
+            document.getElementById('modal-analytics-side').style.display = 'flex';
+            document.getElementById('modal-main-panel').style.display = 'flex';
+
+            // Prediction Type Label
+            const totalRecs = data.summary.total_records;
+            const classKeys = Object.keys(data.summary.class_distribution);
+            const isBinary = classKeys.length <= 2;
+            document.getElementById('modal-prediction-type').textContent = data.prediction_type || (isBinary ? 'Binary classification' : 'Multi-class classification');
+
+            // Render Donut Chart
+            renderDonutChart(data.summary.class_distribution, totalRecs);
+
+            // Render Confidence Distribution
+            renderConfidenceDistribution(data.predictions, data.summary.average_confidence);
+
+            // Render Table View
+            renderTableView(data.predictions);
+
+            // Render JSON View
+            document.getElementById('json-code-content').textContent = JSON.stringify(data, null, 2);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           DONUT CHART GENERATOR (SVG)
+           ═══════════════════════════════════════════════════ */
+        function renderDonutChart(classDist, totalRecords) {
+            document.getElementById('donut-total-records').textContent = totalRecords;
+            const svg = document.getElementById('donut-svg');
+            const legendContainer = document.getElementById('donut-legend');
+            svg.innerHTML = '';
+            legendContainer.innerHTML = '';
+
+            if (totalRecords === 0) return;
+
+            const cx = 80, cy = 80, radius = 62, strokeWidth = 24;
+            const circumference = 2 * Math.PI * radius;
+            let strokeDashoffset = 0;
+
+            const entries = Object.entries(classDist);
+            entries.forEach(([className, count], idx) => {
+                const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+                const pct = (count / totalRecords);
+                const dashArray = `${pct * circumference} ${circumference}`;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', cx);
+                circle.setAttribute('cy', cy);
+                circle.setAttribute('r', radius);
+                circle.setAttribute('fill', 'transparent');
+                circle.setAttribute('stroke', color);
+                circle.setAttribute('stroke-width', strokeWidth);
+                circle.setAttribute('stroke-dasharray', dashArray);
+                circle.setAttribute('stroke-dashoffset', -strokeDashoffset);
+                circle.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
+                svg.appendChild(circle);
+
+                strokeDashoffset += (pct * circumference);
+
+                // Add legend item
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <div class="legend-left">
+                        <div class="legend-color-dot" style="background: ${color};"></div>
+                        <div class="legend-name" title="${className}">${className}</div>
+                    </div>
+                    <div class="legend-val">${Math.round(pct * 100)}% (${count})</div>
+                `;
+                legendContainer.appendChild(legendItem);
+            });
+        }
+
+        /* Confidence Level Distribution */
+        function renderConfidenceDistribution(predictions, avgConf) {
+            let high = 0, med = 0, low = 0;
+            predictions.forEach(p => {
+                if (p.confidence >= 80) high++;
+                else if (p.confidence >= 60) med++;
+                else low++;
+            });
+            const total = predictions.length || 1;
+            document.getElementById('dist-high').style.width = (high / total * 100) + '%';
+            document.getElementById('dist-med').style.width = (med / total * 100) + '%';
+            document.getElementById('dist-low').style.width = (low / total * 100) + '%';
+
+            document.getElementById('val-dist-high').textContent = high;
+            document.getElementById('val-dist-avg').textContent = avgConf + '%';
+        }
+
+        /* Table View Generator */
+        function renderTableView(predictions) {
+            const headerRow = document.getElementById('table-header-row');
+            const tbody = document.getElementById('table-body-rows');
+            
+            // Clear existing
+            headerRow.innerHTML = `
+                <th style="width: 40px;">#</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+            `;
+            tbody.innerHTML = '';
+
+            const symptomsList = JSON.parse(document.getElementById('symptoms-data').textContent);
+
+            if (isShowInputData) {
+                symptomsList.forEach(s => {
+                    const th = document.createElement('th');
+                    th.textContent = s.replace('_', ' ');
+                    headerRow.appendChild(th);
+                });
+            }
+
+            predictions.forEach(p => {
+                const tr = document.createElement('tr');
+                let rowHtml = `
+                    <td>${p.row}</td>
+                    <td><span class="prediction-badge">${p.prediction}</span></td>
+                    <td>
+                        <div class="confidence-cell">
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width: ${p.confidence}%;"></div>
+                            </div>
+                            <span>${p.confidence}%</span>
+                        </div>
+                    </td>
+                `;
+
+                if (isShowInputData && p.input_data) {
+                    symptomsList.forEach(s => {
+                        const val = p.input_data[s] ? 1 : 0;
+                        rowHtml += `<td style="text-align: center; color: ${val ? 'var(--color-primary)' : '#8D8D8D'}; font-weight: ${val ? '700' : '400'};">${val}</td>`;
+                    });
+                }
+
+                tr.innerHTML = rowHtml;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* ═══════════════════════════════════════════════════
+           MODAL CONTROLS & EXPORT
+           ═══════════════════════════════════════════════════ */
+        function closeModal() {
+            document.getElementById('prediction-modal').classList.remove('active');
+        }
+
+        function switchModalView(view) {
+            document.getElementById('btn-tab-table').classList.toggle('active', view === 'table');
+            document.getElementById('btn-tab-json').classList.toggle('active', view === 'json');
+            document.getElementById('table-view-wrapper').style.display = (view === 'table') ? 'block' : 'none';
+            document.getElementById('json-view-wrapper').style.display = (view === 'json') ? 'block' : 'none';
+        }
+
+        function toggleShowInputData(checked) {
+            isShowInputData = checked;
+            if (currentPredictionData) {
+                renderTableView(currentPredictionData.predictions);
+            }
+        }
+
+        function downloadJSONFile() {
+            if (!currentPredictionData) return;
+            const jsonStr = JSON.stringify(currentPredictionData, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prediction_results.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportCSV() {
+            if (!currentPredictionData) return;
+            const symptomsList = JSON.parse(document.getElementById('symptoms-data').textContent);
+            let csv = 'Row,Prediction,Confidence';
+            if (isShowInputData) {
+                csv += ',' + symptomsList.join(',');
+            }
+            csv += '\n';
+
+            currentPredictionData.predictions.forEach(p => {
+                let line = `${p.row},"${p.prediction}",${p.confidence}`;
+                if (isShowInputData && p.input_data) {
+                    symptomsList.forEach(s => {
+                        line += ',' + (p.input_data[s] ? 1 : 0);
+                    });
+                }
+                csv += line + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prediction_results.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
