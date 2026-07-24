@@ -20,10 +20,15 @@ An AI-powered web application that predicts possible diseases based on user-inpu
 ## 📂 Project Structure
 
 ├── app.py # Main application
+
 ├── model.pkl # Trained ML model
+
 ├── label_encoder.pkl # Label encoder
+
 ├── templates/ # HTML files
+
 ├── disease_symptom_dataset_5000.csv # Dataset
+
 ├── requirements.txt # Dependencies
 
 ## ⚙️ Installation & Setup
