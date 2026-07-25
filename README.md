@@ -1,4 +1,4 @@
-# 🩺 Disease Predictor AI - Symptom Checker
+# 🩺 AI-Powered Disease Prediction System using Symptom Analysis 
 An AI-powered web application that predicts possible diseases based on user-input symptoms using Machine Learning.
 
 ## 🚀 Features
