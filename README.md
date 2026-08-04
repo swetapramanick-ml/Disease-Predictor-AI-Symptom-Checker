@@ -15,7 +15,7 @@ An AI-powered web application that predicts possible diseases based on user-inpu
 - Machine Learning (Scikit-learn)
 - Pandas, NumPy
 - HTML (Frontend)
-- Flask (Backend - if used)
+- Flask (Backend)
 
 ## 📂 Project Structure
 
